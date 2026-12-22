@@ -129,6 +129,8 @@ function le(n) {
   );
 }
 var De = {
+    "PUT login-copy": "login-copy",
+    "PATCH members/title": "members:title",
     "PUT attendance": "attendance",
     "POST members": "members:create",
     "PATCH members": "members:update",
@@ -296,6 +298,11 @@ function me({
         } catch (T) {
           return w(s, 503, { ...le(T), serverVersion: W });
         }
+      if (l === "login-copy" && d.method === "GET") {
+        const raw=await n().loginCopy();
+        const fields=["label","greeting","guide","footer","tagline","headline","intro","verse","reference"];
+        return w(s,200,Object.fromEntries(fields.filter(key=>typeof raw?.[key]==="string").map(key=>[key,raw[key]])));
+      }
       let a = Ne(d);
       if (l === "me" && d.method === "GET") {
         let T = null;
@@ -919,6 +926,7 @@ var U = (n) => Ue("sha256").update(n).digest("hex"),
         );
       return U(e);
     }
+    loginCopy() { return this.#e("checkin_login_copy",{}); }
     async checkConnection() {
       try {
         await this.me(Q(32).toString("hex"));
